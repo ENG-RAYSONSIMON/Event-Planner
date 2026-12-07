@@ -21,7 +21,7 @@
 | Frontend | React 18, TypeScript, Vite, React Router, Zustand, React Hook Form, Axios, Tailwind CSS |
 | Backend | Node.js, Express 5, TypeScript, JWT, bcryptjs |
 | Database | PostgreSQL (plain SQL schema, enums, foreign keys, `updated_at` triggers) |
-| Tooling | Docker and Docker Compose |
+| Docker | Dockerfile for the API (Node 18 Alpine) and Docker Compose with an optional PostgreSQL 16 container that loads the schema on first start |
 
 ## Project layout
 
@@ -30,7 +30,30 @@ backend/    Express + TypeScript API (modules: auth, users, events, invitations)
 frontend/   Vite + React app that consumes the API
 ```
 
-## Run it locally
+## Run it with Docker (recommended)
+
+The API and its PostgreSQL database run in containers, so you don't install PostgreSQL. You need Docker and Docker Compose.
+
+```bash
+cd backend
+cp .env.example .env
+```
+
+In `backend/.env`, set a long random `JWT_SECRET` and change `DOCKER_DB_HOST` to `postgres`, then start both containers:
+
+```bash
+docker compose --profile docker-db up --build
+```
+
+The API is on http://localhost:5000. On the first start, PostgreSQL creates the `event_planner` database and loads `backend/src/docs/schema.sql` for you. Then start the frontend (below).
+
+Already have PostgreSQL on your own machine? Run only the API container, and it connects to your local database:
+
+```bash
+docker compose up --build app
+```
+
+## Run it without Docker
 
 You need Node.js and PostgreSQL.
 
@@ -50,7 +73,9 @@ npm install
 npm run dev
 ```
 
-**3. Frontend** (runs on http://localhost:5173)
+## Frontend (needed with either option)
+
+The frontend runs on http://localhost:5173.
 
 ```bash
 cd frontend
@@ -60,8 +85,6 @@ npm run dev
 ```
 
 Open http://localhost:5173, register two users and try the flow: create an event with the first, invite the second, then answer the invitation as the second user.
-
-To run the API in Docker against PostgreSQL on your own machine: `cd backend && docker compose up --build app`.
 
 ## API at a glance
 
